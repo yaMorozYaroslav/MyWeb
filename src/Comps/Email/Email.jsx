@@ -1,128 +1,85 @@
 import React from 'react';
 import s from './Email.module.css';
-import { Alert } from '../Alert/Alert';
 import axios from 'axios';
 
-export const Email = ({ alertState, openAlert, closeAlert, closeMailForm }) => {
-  const [source, setSource] = React.useState({
-    user_name: '',
-    user_email: '',
-    user_phone: '',
-    items: ''
-  });
+const initial = { user_name: '', user_email: '', user_phone: '', items: '' };
+const production = 'https://idea-sphere-50bb3c5bc07b.herokuapp.com/email';
+const development = 'https://idea-sphere-dev-30492dbf5e99.herokuapp.com/email';
+const endpoint = () => window.location.hostname === 'very-portfolio.vercel.app' ? production : development;
 
-  const handChange = (e) =>
-    setSource({ ...source, [e.target.name]: e.target.value });
+export const Email = ({ closeMailForm }) => {
+  const [source, setSource] = React.useState(initial);
+  const [status, setStatus] = React.useState('idle');
+  const pending = React.useRef(false);
+  const change = e => {
+    const { name, value } = e.target;
+    setSource(previous => ({ ...previous, [name]: value }));
+    if (status === 'error') setStatus('idle');
+  };
 
-  const [flash, setFlash] = React.useState(0);
-
-  React.useEffect(() => {
-    const interval = setInterval(() => {
-      setFlash((prev) => (prev === 0 ? 1 : 0));
-    }, 1500);
-    return () => clearInterval(interval);
-  }, [flash]);
-
-  const sendEmail = (e) => {
+  const send = async e => {
     e.preventDefault();
-
-    // ✅ Basic field validation before sending
-    if (!source.user_name || !source.user_email || !source.user_phone) {
-      alert('Please fill out all required fields.');
+    if (pending.current) return;
+    if (Object.values(source).some(value => !value.trim())) {
+      setStatus('invalid');
       return;
     }
-
-    axios
-      .post('https://idea-sphere-50bb3c5bc07b.herokuapp.com/email', source)
-      .then((response) => {
-        console.log(response.status, response.data);
-        openAlert();
-      })
-      .catch((error) => {
-        if (error.response) {
-          console.error("Server responded with:", error.response.data);
-          alert(`Failed to send: ${error.response.data.message}`);
-        } else {
-          console.error("Request error:", error.message);
-          alert("Could not send message. Please try again later.");
-        }
-      });
+    pending.current = true;
+    setStatus('sending');
+    try {
+      await axios.post(endpoint(), Object.fromEntries(
+        Object.entries(source).map(([key, value]) => [key, value.trim()])
+      ), { timeout: 20000 });
+      setSource(initial);
+      setStatus('success');
+    } catch {
+      setStatus('error');
+    } finally {
+      pending.current = false;
+    }
   };
 
   return (
-    <>
-      {alertState && <Alert closeAlert={closeAlert} />}
-
-      {!alertState && (
-        <section className={s.container}>
-          <form onSubmit={sendEmail}>
-            <label className={s.label} htmlFor="user_name">
-              Name
+    <section className={s.container} aria-labelledby="contact-form-heading">
+      <header className={s.header}>
+        <div>
+          <p className={s.eyebrow}>CONTACT FORM</p>
+          <h1 id="contact-form-heading" className={s.heading}>Let's talk<span>.</span></h1>
+          <p className={s.description}>Have a project in mind? Send me a message directly.</p>
+        </div>
+        <button type="button" className={s.close} onClick={closeMailForm} aria-label="Close contact form">×</button>
+      </header>
+      {status === 'success' ? (
+        <div className={s.success} role="status">
+          <h2>Message sent!</h2>
+          <p>Thank you for reaching out. I'll get back to you as soon as I can.</p>
+          <button type="button" className={s.button} onClick={closeMailForm}>Back to contacts</button>
+        </div>
+      ) : (
+        <form className={s.form} onSubmit={send} aria-busy={status === 'sending'}>
+          <div className={s.fields}>
+            <label className={s.field}>Full name
+              <input autoComplete="name" name="user_name" value={source.user_name} onChange={change} placeholder="Your name" maxLength={120} required />
             </label>
-            <input
-              id="user_name"
-              className={s.input}
-              onChange={handChange}
-              type="text"
-              placeholder="Name"
-              name="user_name"
-              required
-            />
-
-            <label className={s.label} htmlFor="user_email">
-              Email
+            <label className={s.field}>Email address
+              <input type="email" autoComplete="email" name="user_email" value={source.user_email} onChange={change} placeholder="you@example.com" maxLength={254} required />
             </label>
-            <input
-              id="user_email"
-              className={s.input}
-              onChange={handChange}
-              type="email"
-              placeholder="Email"
-              name="user_email"
-              required
-            />
-
-            <label className={s.label} htmlFor="user_phone">
-              Phone
+            <label className={s.field}>Phone number
+              <input type="tel" autoComplete="tel" name="user_phone" value={source.user_phone} onChange={change} placeholder="+48 ..." maxLength={40} required />
             </label>
-            <input
-              id="user_phone"
-              className={s.inputSub}
-              onChange={handChange}
-              type="text"
-              placeholder="Phone"
-              name="user_phone"
-              required
-            />
-
-            <label className={s.label0} htmlFor="items">
-              Message
+            <label className={s.message}>Your message
+              <textarea name="items" value={source.items} onChange={change} placeholder="Tell me about your project..." rows={5} maxLength={4000} required />
+              <span className={s.counter}>{source.items.length}/4000</span>
             </label>
-            <textarea
-              id="items"
-              className={s.textarea}
-              onChange={handChange}
-              name="items"
-              cols="30"
-              rows="5"
-            ></textarea>
-
-            <button className={s.button} type="submit">
-              Send
-            </button>
-          </form>
-
-          <div>
-            <button
-              className={flash ? s.closer : s.closer0}
-              onClick={closeMailForm}
-            >
-              X
-            </button>
-            <h2 className={s.tit}>Contact Form</h2>
           </div>
-        </section>
+          {status === 'invalid' && <p className={s.error} role="alert">Please complete all fields.</p>}
+          {status === 'error' && <p className={s.error} role="alert">Your message could not be sent. Please try again later. Your draft is still here.</p>}
+          <div className={s.actions}>
+            <button type="submit" className={s.button} disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send message ↗'}</button>
+            <span className={s.note}>All fields are required.</span>
+          </div>
+        </form>
       )}
-    </>
+    </section>
   );
 };
