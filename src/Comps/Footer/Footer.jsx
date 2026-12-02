@@ -19,7 +19,7 @@ export const Footer = () => (
         <a href="https://www.linkedin.com/in/yaroslav-moroz-4556a8225/" target="_blank" rel="noopener noreferrer">
           LinkedIn <span aria-hidden="true">↗</span>
         </a>
-        <a href="mailto:ya.moroz.yaroslav@gmail.com">
+        <a href="/contacts?compose=1">
           Email <span aria-hidden="true">↗</span>
         </a>
       </nav>
