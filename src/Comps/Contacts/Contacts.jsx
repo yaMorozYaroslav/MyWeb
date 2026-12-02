@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import styles from './Contacts.module.css';
 import { Email } from '../Email/Email';
 import { OpenContext } from '../../Context/OpenState';
@@ -8,7 +9,7 @@ const channels = [
     label: 'EMAIL',
     value: 'ya.moroz.yaroslav@gmail.com',
     note: 'Send a direct message',
-    href: 'mailto:ya.moroz.yaroslav@gmail.com'
+    href: '/contacts?compose=1'
   },
   {
     label: 'PHONE',
@@ -33,8 +34,12 @@ const channels = [
 ];
 
 export function Contacts() {
-  const { alertState, mailForm, openAlert, closeAlert, openMailForm, closeMailForm } =
+  const { alertState, openAlert, closeAlert } =
     React.useContext(OpenContext);
+  const [params, setParams] = useSearchParams();
+  const mailForm = params.get('compose') === '1';
+  const openMailForm = () => setParams(previous => { const next = new URLSearchParams(previous); next.set('compose', '1'); return next; });
+  const closeMailForm = () => { closeAlert(); setParams(previous => { const next = new URLSearchParams(previous); next.delete('compose'); return next; }); };
 
   return (
     <section className={styles.can} aria-label="Contact Yaroslav Moroz">
