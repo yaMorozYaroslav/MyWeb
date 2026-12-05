@@ -26,16 +26,18 @@ export function Layout() {
   return (
     <>
       <nav className={s.nav} aria-label="Primary navigation">
-        {routes.map(({ title, path, key }) => {
+        {routes.map(({ title, path, key }, index) => {
           const active = current === key;
           return (
             <Link
               key={path}
               className={active ? s.active : s.idle}
               to={path}
+              aria-label={title}
               aria-current={active ? 'page' : undefined}
             >
-              {title}
+              <span className={s.navLabel}>{title}</span>
+              <span className={s.navNumber} aria-hidden="true">{index}</span>
             </Link>
           );
         })}
