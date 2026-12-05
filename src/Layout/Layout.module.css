@@ -15,6 +15,8 @@
   border-bottom: 1px solid rgba(144, 181, 234, .15);
   background: rgba(5, 10, 19, .97);
   backdrop-filter: blur(12px);
+  transform: translateY(var(--navigation-shift, 0px));
+  transition: transform .22s ease;
 }
 .idle, .active {
   box-sizing: border-box;
@@ -78,5 +80,5 @@
   .outlet { width: 100%; margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .idle, .active { transition: none; }
+  .nav, .idle, .active { transition: none; }
 }
