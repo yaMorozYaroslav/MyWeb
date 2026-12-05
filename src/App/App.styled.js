@@ -8,6 +8,9 @@ export const Body = styled.div`
     min-height: 100vh;
     width: calc(100% + 16px);
     margin: -8px;
+    &:has(> header[data-header-hidden='true']) {
+      --navigation-shift: calc(-100% - 80px);
+    }
 `
 export const BackImg = styled.div`
   flex: 1 0 auto;
