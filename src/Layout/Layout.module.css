@@ -50,6 +50,7 @@
   background: rgba(130, 186, 255, .15);
   color: #eaf5ff;
 }
+.navNumber { display: none; }
 .double {
   box-sizing: border-box;
   display: flow-root;
@@ -71,12 +72,19 @@
 .outlet > * { min-width: 0; }
 @media (max-width: 600px) {
   .nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: nowrap;
     gap: 5px;
     padding: 6px;
   }
-  .idle, .active { min-height: 40px; }
-  .idle, .active { min-height: 39px; font-size: 16px; }
+  .idle, .active { min-height: 52px; font-size: 17px; }
+  .nav .idle { flex: 0 0 clamp(52px, 17vw, 82px); border-color: rgba(144, 181, 234, .35); background: rgba(120, 166, 224, .10); }
+  .nav .active { flex: 1 1 0; min-width: 0; }
+  .nav .idle:focus-visible, .nav .active:focus-visible { outline: 2px solid #a6d4ff; outline-offset: -3px; }
+  .nav .idle:active { background: rgba(130, 186, 255, .28); }
+  @media (max-width: 340px) { .nav .idle { flex-basis: 50px; } }
+  .idle .navLabel { display: none; }
+  .idle .navNumber { display: inline; }
   .outlet { width: 100%; margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
