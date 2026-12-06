@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERCEL_ORG_ID: team_1DAoV4Hsd18k01VxAMYRshvO
-      VERCEL_PROJECT_ID: prj_2hqogN1tbZPQr1Bkkj9wAzBoTy0C
+      VERCEL_PROJECT_ID: prj_QoP4sRrjYKs6V71w3wm75j79pJEg
       VERCEL_TOKEN: ${{ secrets.MYWEB_DEV_VERCEL_TOKEN }}
 
     steps:
